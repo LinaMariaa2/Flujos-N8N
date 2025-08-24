@@ -1,0 +1,920 @@
+{
+  "name": "Ejercicio Platzi Clasificador de leads",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "43384875-5726-4654-9081-f4ed6952102e",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "@platzi.com",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        128
+      ],
+      "id": "ec51e9ea-bc2d-4742-a1c2-2f6a5255f6ae",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        456,
+        352
+      ],
+      "id": "9aceae45-4b48-499b-bfa5-b1eec00684fb",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "MIuqVnFtu9l3JGsz",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        584,
+        352
+      ],
+      "id": "e71a9d72-ee65-4c01-ad7b-50d13e0b2896",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Normalizar Datos').item.json.email }}",
+        "subject": "=Le atenderemos lo antes posible",
+        "message": "=Hola {{ $('Filter').item.json.nombre}} sentimos mucho que tenga problema, hemos entendido que tu problema es {{ $('Filter').item.json.mensaje }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1376,
+        128
+      ],
+      "id": "050dcff4-c9e7-4984-a1b9-58287a89ef56",
+      "name": "Soporte",
+      "webhookId": "0abe0a9d-ce24-4289-acbf-e36a3e976a93",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "8VGsWs1EpxGeZELe",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Normalizar Datos').item.json.email }}",
+        "subject": "=Aqui tiene la informacion necesaria",
+        "message": "=Hola {{ $('Filter').item.json.nombre }} Por favor verifique este enlace para obtener mas info https://n8n.io",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1088,
+        32
+      ],
+      "id": "93703c09-79a9-43a8-b5fb-d94fe96ef616",
+      "name": "Information",
+      "webhookId": "0abe0a9d-ce24-4289-acbf-e36a3e976a93",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "8VGsWs1EpxGeZELe",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $('Filter').item.json.mensaje }}",
+        "options": {
+          "categories": "Positive, Negative"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.sentimentAnalysis",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        224
+      ],
+      "id": "789f1846-6cc9-4482-a0f0-7fbb6895fb33",
+      "name": "Sentiment Analysis"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09BR6PDTR8",
+          "mode": "list",
+          "cachedResultName": "soporte"
+        },
+        "text": "=Por Favor equipo un cliente tiene problemas y esta enfadado\n- Nombre:{{ $('Filter').item.json.nombre }}\n- correo:{{ $('Normalizar Datos').item.json.email }}\n- Mensaje:{{ $('Normalizar Datos').item.json.mensaje }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1376,
+        320
+      ],
+      "id": "44a7cd50-cb62-453a-a3a3-ec6b6aae8b97",
+      "name": "Send a message1",
+      "webhookId": "1d8d3665-a075-44cd-843a-12e40ec7e54a",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "66QfuxHujmyH34q5",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09C502FNJV",
+          "mode": "list",
+          "cachedResultName": "equipo-de-trabajo"
+        },
+        "text": "=Buenas noticias equipo {{ $('Normalizar Datos').item.json.nombre }} nos hizo una compra <3\n",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1088,
+        416
+      ],
+      "id": "fa097694-e614-483f-964b-3e895a6ada00",
+      "name": "Send a message2",
+      "webhookId": "1d8d3665-a075-44cd-843a-12e40ec7e54a",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "66QfuxHujmyH34q5",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Normalizar Datos').item.json.email }}",
+        "subject": "=Compra Confirmada",
+        "message": "=Gracias {{ $('Filter').item.json.nombre }} por comprar uno de nuestros productos",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1088,
+        608
+      ],
+      "id": "7f0eb222-6378-4337-90c6-2bade9b2d9cf",
+      "name": "Information1",
+      "webhookId": "0abe0a9d-ce24-4289-acbf-e36a3e976a93",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "8VGsWs1EpxGeZELe",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        608
+      ],
+      "id": "c8927bf5-a11b-44e9-948a-59026b8b85f7",
+      "name": "Wait",
+      "webhookId": "6dc5487a-f8f6-4f16-9d1c-e67c9c8b1e81"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "U09C4KMTU1X",
+          "mode": "list",
+          "cachedResultName": "linamariaortega91"
+        },
+        "text": "=Por favor revisa la solicitud de compra de  {{ $('Filter').item.json.nombre }}\n\nInformacion Personal:\n- correo:{{ $('Normalizar Datos').item.json.email }}\n- Mensaje:{{ $('Normalizar Datos').item.json.mensaje }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1664,
+        608
+      ],
+      "id": "292f8072-b27a-4fd3-be8c-5496c0fcb1f6",
+      "name": "Send a message3",
+      "webhookId": "1d8d3665-a075-44cd-843a-12e40ec7e54a",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "66QfuxHujmyH34q5",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Normalizar Datos').item.json.mensaje }}",
+        "options": {
+          "systemMessage": "Genera una respuesta en modo texto que solucione la problematica que tiene el cliente. Si es generico, preguntale como le podemos ayudar y que nos brinde mas informacion"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        128
+      ],
+      "id": "089912cd-b185-4126-9061-4a77c5191153",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1608,
+        352
+      ],
+      "id": "713652c9-b1c1-473c-a9d4-fbaaad8228cf",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "MIuqVnFtu9l3JGsz",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        1736,
+        352
+      ],
+      "id": "5c774b18-2031-4f14-b1b1-861f0d4ae805",
+      "name": "Date & Time1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Normalizar Datos').item.json.email }}",
+        "subject": "=Soporte",
+        "message": "=<!DOCTYPE html>\n<html lang=\"es\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Bienvenidos a Here</title>\n  </head>\n  <body style=\"margin:0; padding:0; background-color:#fdf2f8; font-family: Arial, sans-serif;\">\n\n    <!-- Contenedor principal -->\n    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#fdf2f8\">\n      <tr>\n        <td align=\"center\">\n          <table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background:#ffffff; border-radius:12px; overflow:hidden; box-shadow:0 4px 8px rgba(0,0,0,0.05);\">\n            \n            <!-- Cabecera -->\n            <tr>\n              <td align=\"center\" bgcolor=\"#f472b6\" style=\"padding: 40px 20px;\">\n                <h1 style=\"margin:0; color:#ffffff; font-size:28px; font-weight:bold; font-family:Arial, sans-serif;\">\n                  💖 ¡Bienvenida a nuestra familia!\n                </h1>\n                <p style=\"margin:10px 0 0; font-size:16px; color:#ffe4f0; font-family:Arial, sans-serif;\">\n                  Gracias por confiar en nosotros ✨\n                </p>\n              </td>\n            </tr>\n\n            <!-- Cuerpo -->\n            <tr>\n              <td align=\"left\" style=\"padding: 30px 40px; color:#444444; font-size:15px; line-height:1.6; font-family:Arial, sans-serif;\">\n                {{ $json.output }}\n              </td>\n            </tr>\n\n            <!-- Botón CTA -->\n            <tr>\n              <td align=\"center\" style=\"padding: 20px 40px;\">\n                <a href=\"#\" \n                   style=\"background:#ec4899; color:#ffffff; text-decoration:none; padding:14px 28px; border-radius:6px; font-size:16px; font-weight:bold; display:inline-block; font-family:Arial, sans-serif;\">\n                  Ver más detalles\n                </a>\n              </td>\n            </tr>\n\n            <!-- Footer -->\n            <tr>\n              <td align=\"center\" bgcolor=\"#fdf2f8\" style=\"padding: 20px; font-size:12px; color:#999999; font-family:Arial, sans-serif;\">\n                © 2025 Tu Empresa. Todos los derechos reservados.  \n                <br/>\n                <a href=\"#\" style=\"color:#f472b6; text-decoration:none;\">Cancelar suscripción</a>\n              </td>\n            </tr>\n\n          </table>\n        </td>\n      </tr>\n    </table>\n\n  </body>\n</html>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1952,
+        128
+      ],
+      "id": "c4c01e53-233d-4651-92b5-e7cd1f5377f2",
+      "name": "Soporte1",
+      "webhookId": "0abe0a9d-ce24-4289-acbf-e36a3e976a93",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "8VGsWs1EpxGeZELe",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Rkay-xmQgTuQqycPEnZXGQBIg9EOb-06NTSa7CqApaQ",
+          "mode": "list",
+          "cachedResultName": "Clientes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Rkay-xmQgTuQqycPEnZXGQBIg9EOb-06NTSa7CqApaQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Rkay-xmQgTuQqycPEnZXGQBIg9EOb-06NTSa7CqApaQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nombre": "={{ $('Filter').item.json.nombre }}",
+            "email": "={{ $('Filter').item.json.email }}",
+            "fecha de incidencia": "={{ $('Trigger Formulario').item.json.submittedAt }}",
+            "error del cliente": "={{ $('Filter').item.json.mensaje }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha de incidencia",
+              "displayName": "fecha de incidencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "error del cliente",
+              "displayName": "error del cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2176,
+        128
+      ],
+      "id": "6347465b-412f-443b-a77e-9bdcb5219082",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0xr8IorbjwRfeAGM",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Lead",
+        "formDescription": "Quiero comprar tu producto",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre",
+              "placeholder": "Nombre",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "Email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Mensaje",
+              "fieldType": "textarea",
+              "placeholder": "Mensaje",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        128
+      ],
+      "id": "9caa1327-8ab7-4a0b-9a6a-9422a38c8ef5",
+      "name": "Trigger Formulario",
+      "webhookId": "5096b16f-b4e5-4edb-96dd-0e47bf5cccaf"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a5560dc8-259d-417e-9877-5ad7425cbc3b",
+              "name": "nombre",
+              "value": "={{ $json.Nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "f0cf381a-d9ad-45e4-aa9b-80f905a50efd",
+              "name": "email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "5eeffac7-59d6-43d7-a14a-ca9b36812992",
+              "name": "mensaje",
+              "value": "={{ $json.Mensaje }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        128
+      ],
+      "id": "51d2d90d-2b32-44c1-9465-090552172b9b",
+      "name": "Normalizar Datos"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.mensaje }}",
+        "options": {
+          "systemMessage": "Cataloga este emnsaje en una de estas opciones: info, demo, compra y soporte.\n\nLa respuesta debe ser una categoria en minuscula."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        128
+      ],
+      "id": "98394064-b80b-46c1-9c49-8445cd0b4451",
+      "name": "Calsificador mensaje"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "demo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "5f3d915d-ffc3-43f1-a450-2ec88cb8c62f"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Demo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "38222334-e6ca-4d81-b7ae-5b7fb2249e61",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "info",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Info"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "345d1b4b-e0bf-4508-bbd5-c31d72812b0b",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "soporte",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Soporte"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c132cfa9-27da-4d9a-917d-0ae48b1144bd",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "compra",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Compra"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        800,
+        96
+      ],
+      "id": "aaef5e3e-c48e-4b9b-86d1-1eeb2f896439",
+      "name": "ruta a diferentes categorias"
+    },
+    {
+      "parameters": {
+        "chatId": "7980037856",
+        "text": "Gracias por si querenos ",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1088,
+        -352
+      ],
+      "id": "66c534eb-50f9-42c7-bc27-a5f83f46a135",
+      "name": "Prueba chatbot Telegram",
+      "webhookId": "efdb3718-20c6-4e4b-8f48-7717562d3523",
+      "credentials": {
+        "telegramApi": {
+          "id": "XY7RfZXUhelQKKZG",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09BLAVD62X",
+          "mode": "list",
+          "cachedResultName": "n8n-pruebachat"
+        },
+        "text": "={{ $('Normalizar Datos').item.json.nombre }} buenas noticias adquiriste un nuevo lead\n- correo:{{ $('Normalizar Datos').item.json.email }}\n- Mensaje:{{ $('Normalizar Datos').item.json.mensaje }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1088,
+        -160
+      ],
+      "id": "b6fb0e3a-22f6-4cb1-bda9-f2da16c0d180",
+      "name": "Mensaje equipo slack",
+      "webhookId": "1d8d3665-a075-44cd-843a-12e40ec7e54a",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "66QfuxHujmyH34q5",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Trigger Formulario": [
+      {
+        "json": {
+          "Nombre": "Mar",
+          "Email": "limariaortega25@gmail.com",
+          "Mensaje": "Me ha encantado el producto es el mejor pero necesito un soporte porfa",
+          "submittedAt": "2025-08-23T16:49:44.462-04:00",
+          "formMode": "test"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Calsificador mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Calsificador mensaje",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Sentiment Analysis",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calsificador mensaje",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sentiment Analysis": {
+      "main": [
+        [
+          {
+            "node": "Soporte",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Soporte": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Soporte1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Soporte1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger Formulario": {
+      "main": [
+        [
+          {
+            "node": "Normalizar Datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar Datos": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calsificador mensaje": {
+      "main": [
+        [
+          {
+            "node": "ruta a diferentes categorias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ruta a diferentes categorias": {
+      "main": [
+        [
+          {
+            "node": "Mensaje equipo slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prueba chatbot Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Information",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sentiment Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Information1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "96539127-d308-4eb6-9510-b068c3fd304a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "671d54e266a3138e8a2b5820604cf92b906cfc0c12e33536168bd3c0a2b24f04"
+  },
+  "id": "KXuHzjlPj5fow2n2",
+  "tags": [
+    {
+      "name": "Ventas",
+      "id": "giOVKRIf0Ib7tuST",
+      "createdAt": "2025-08-24T01:25:28.307Z",
+      "updatedAt": "2025-08-24T01:25:28.307Z"
+    }
+  ]
+}
